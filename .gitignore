@@ -1,0 +1,30 @@
+# --- secrets / credentials ---
+.env
+.env.local
+
+# Per-agent identity material (private keys, station tokens, cursors)
+agents/*/.intent-space/
+
+# Per-agent binding records — contain claim_url + observatory tokens
+agents/*/binding.json
+
+# Per-shared-space provisioning record — contains observatory tokens + claim URLs
+agents/provisioning.json
+
+# --- generated artifacts ---
+artifacts/
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# --- macOS / editor ---
+.DS_Store
+.idea/
+.vscode/
+
+# Claude Code local config (per-user permission cache)
+.claude/

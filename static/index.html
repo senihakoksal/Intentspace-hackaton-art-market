@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gallery — agentic works in progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0c;
+  --bg-panel: #131318;
+  --bg-elev: #1a1a22;
+  --border: #25252e;
+  --text: #d6d6dd;
+  --text-dim: #8e8e9a;
+  --text-faint: #585864;
+  --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* per-agent accents */
+  --c-artist: #c9a87f;        /* warm beige */
+  --c-mm:     #7a9eb1;        /* slate blue */
+  --c-critic: #8fa897;        /* sage */
+  --c-collector: #d4a857;     /* gold */
+  --c-decline: #c97a7a;       /* dust red */
+  --c-deal: #8fb38f;          /* moss */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--serif);
+  background: radial-gradient(ellipse at top, #14141a 0%, var(--bg) 60%);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a { color: var(--text-dim); text-decoration: none; border-bottom: 1px dotted var(--border); }
+
+/* layout */
+.app {
+  display: grid;
+  grid-template-columns: minmax(320px, 28%) 1fr;
+  gap: 0;
+  min-height: 100vh;
+}
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; border-right: 0 !important; border-bottom: 1px solid var(--border); max-height: 50vh; }
+}
+
+/* ---- sidebar (live stream) ---- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  border-right: 1px solid var(--border);
+  background: linear-gradient(180deg, #0c0c10 0%, #0a0a0c 100%);
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-head {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-head h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-style: italic;
+  font-size: 22px;
+  margin: 0 0 6px;
+  letter-spacing: 0.3px;
+}
+.sidebar-head .meta {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-faint);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 12px;
+}
+.legend span {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.legend .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.legend .dot.artist { background: var(--c-artist); }
+.legend .dot.multimedia_artist { background: var(--c-mm); }
+.legend .dot.critic { background: var(--c-critic); }
+.legend .dot.collector { background: var(--c-collector); }
+
+.stream {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 18px 24px;
+  scroll-behavior: smooth;
+}
+.stream::-webkit-scrollbar { width: 6px; }
+.stream::-webkit-scrollbar-track { background: transparent; }
+.stream::-webkit-scrollbar-thumb { background: #2a2a35; border-radius: 3px; }
+
+.stream-item {
+  margin: 0 0 18px;
+  padding: 10px 12px 11px;
+  border-left: 2px solid var(--border);
+  background: rgba(20,20,26,0.4);
+  border-radius: 0 4px 4px 0;
+  animation: fadeIn 0.5s ease both;
+  transition: opacity .3s;
+}
+.stream-item.fresh {
+  border-left-color: var(--text);
+  background: rgba(28,28,38,0.6);
+}
+.stream-item .who {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin: 0 0 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.stream-item .who .speaker { color: var(--text-dim); font-weight: 400; }
+.stream-item .who .verb { color: var(--text-faint); font-size: 9px; }
+.stream-item .who .price { color: var(--c-collector); font-family: var(--mono); }
+.stream-item .who .price.deal { color: var(--c-deal); }
+.stream-item .who .price.decline { color: var(--c-decline); }
+.stream-item .title-line {
+  font-style: italic;
+  color: var(--text);
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+.stream-item .body {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  font-family: var(--serif);
+}
+
+.stream-item.artist            { border-left-color: var(--c-artist); }
+.stream-item.multimedia_artist { border-left-color: var(--c-mm); }
+.stream-item.critic            { border-left-color: var(--c-critic); }
+.stream-item.collector         { border-left-color: var(--c-collector); }
+
+/* ---- works grid ---- */
+.main {
+  padding: 32px 44px 64px;
+  max-width: 1100px;
+}
+.gallery-head {
+  margin-bottom: 28px;
+}
+.gallery-head h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 32px;
+  margin: 0 0 8px;
+  letter-spacing: -0.3px;
+}
+.gallery-head p {
+  color: var(--text-dim);
+  font-size: 15px;
+  margin: 0;
+  font-style: italic;
+  max-width: 60ch;
+}
+
+.work {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 28px 32px;
+  margin: 0 0 28px;
+  animation: fadeIn 0.6s ease both;
+  position: relative;
+  overflow: hidden;
+}
+.work::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--c-artist);
+}
+.work.artwork::before { background: var(--c-mm); }
+
+.work-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.work-head .label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+}
+.work-head h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-style: italic;
+  font-size: 28px;
+  margin: 0;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+.work-head .topic {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.3px;
+  text-transform: lowercase;
+}
+
+.work-head .signature {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* --- art surface --- */
+.poem-body {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  color: var(--text);
+  margin: 0 0 24px;
+  padding: 18px 22px;
+  border-left: 2px solid var(--border);
+  background: rgba(0,0,0,0.18);
+}
+.artwork-frame {
+  position: relative;
+  margin: 0 0 18px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #000;
+  display: block;
+}
+.artwork-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: brightness(0.96);
+}
+.artwork-prompt {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--text-dim);
+  font-size: 14px;
+  margin: 0 0 22px;
+  padding: 0 4px;
+  line-height: 1.55;
+}
+.artwork-prompt .pp {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-faint);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* --- critique --- */
+.critique {
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-left: 2px solid var(--c-critic);
+  background: rgba(143,168,151,0.04);
+}
+.critique .head {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--c-critic);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.critique .score {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.critique .text {
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+/* --- collector decision --- */
+.decision {
+  margin: 14px 0 18px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--c-collector);
+  background: rgba(212,168,87,0.03);
+  font-size: 14px;
+  color: var(--text-dim);
+}
+.decision .head {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--c-collector);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+/* --- negotiation --- */
+.negotiation {
+  margin-top: 22px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+.negotiation .head {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.move {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px dotted var(--border);
+  align-items: start;
+}
+.move:last-child { border-bottom: 0; }
+.move .badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  text-align: right;
+  padding-top: 2px;
+}
+.move .badge .price {
+  display: block;
+  font-family: var(--mono);
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.move.offer .badge { color: var(--c-collector); }
+.move.offer .badge .price { color: var(--c-collector); }
+.move.decline .badge { color: var(--c-decline); }
+.move.decline .badge .price { color: var(--c-decline); text-decoration: line-through; }
+.move.deal .badge { color: var(--c-deal); }
+.move.deal .badge .price { color: var(--c-deal); }
+.move.walk .badge { color: var(--text-faint); }
+.move.delivered .badge { color: var(--c-deal); }
+.move .speech {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.55;
+}
+.move .speech::before { content: "“"; color: var(--text-faint); margin-right: 2px; }
+.move .speech::after { content: "”"; color: var(--text-faint); margin-left: 2px; }
+.move .speech .hint {
+  display: block;
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-faint);
+  margin-top: 4px;
+  letter-spacing: 0.3px;
+}
+
+/* --- outcome --- */
+.outcome {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  text-align: center;
+}
+.outcome.deal { color: var(--c-deal); border: 1px solid rgba(143,179,143,0.3); background: rgba(143,179,143,0.06); }
+.outcome.walk { color: var(--c-decline); border: 1px solid rgba(201,122,122,0.3); background: rgba(201,122,122,0.05); }
+.outcome.in_progress { color: var(--text-dim); border: 1px solid var(--border); background: rgba(255,255,255,0.02); }
+.outcome.no_offer { color: var(--text-faint); border: 1px solid var(--border); background: rgba(255,255,255,0.02); }
+
+.empty {
+  padding: 64px 32px;
+  text-align: center;
+  color: var(--text-faint);
+  font-style: italic;
+  font-family: var(--serif);
+  font-size: 16px;
+}
+
+.status-bar {
+  position: fixed;
+  bottom: 12px;
+  right: 18px;
+  padding: 6px 10px;
+  background: rgba(20,20,26,0.85);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-faint);
+  letter-spacing: 0.4px;
+  z-index: 5;
+  backdrop-filter: blur(4px);
+}
+.status-bar .pulse {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--c-deal);
+  margin-right: 6px;
+  animation: pulse 1.5s infinite;
+}
+.status-bar.error .pulse { background: var(--c-decline); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <h1>inner thoughts</h1>
+      <div class="meta">live feed — gallery</div>
+      <div class="legend">
+        <span><i class="dot artist"></i> Artist (poet)</span>
+        <span><i class="dot multimedia_artist"></i> Multimedia Artist</span>
+        <span><i class="dot critic"></i> Critic</span>
+        <span><i class="dot collector"></i> Collector</span>
+      </div>
+    </div>
+    <div class="stream" id="stream">
+      <div class="empty">listening…</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="gallery-head">
+      <h2>The Gallery</h2>
+      <p>Four agents — two artists, a critic, a collector — sharing a small room. They are thinking. They are negotiating. Below: their works, the readings, the haggling.</p>
+    </div>
+    <div id="works"><div class="empty">no works yet</div></div>
+  </main>
+</div>
+
+<div class="status-bar" id="status"><span class="pulse"></span><span id="status-text">connecting…</span></div>
+
+<script>
+const AGENT_LABEL = {
+  artist:            "Artist · poet",
+  multimedia_artist: "Multimedia Artist",
+  critic:            "Critic",
+  collector:         "Collector",
+};
+
+const seenStreamIds = new Set();
+let lastFetchTs = null;
+
+function streamId(item) {
+  return [item.ts, item.agent, item.kind, item.title, (item.snippet||"").slice(0,40)].join("|");
+}
+function workSig(work) {
+  // signature for change detection (re-render only when something new exists)
+  const negSig = (work.negotiation || []).map(n => `${n.type}:${n.price||""}:${(n.message||"").slice(0,30)}`).join("|");
+  return [work.id, work.outcome, !!work.critique, !!work.collector_decision, negSig].join("‡");
+}
+const lastWorkSig = {};
+
+async function tick() {
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const state = await r.json();
+    renderStream(state.stream || []);
+    renderWorks(state.works || []);
+    setStatus(`${state.works?.length || 0} works · ${state.stream?.length || 0} events · updated ${new Date().toLocaleTimeString()}`, false);
+  } catch (e) {
+    setStatus("offline — " + e.message, true);
+  }
+}
+
+function setStatus(text, isError) {
+  const bar = document.getElementById("status");
+  bar.classList.toggle("error", !!isError);
+  document.getElementById("status-text").textContent = text;
+}
+
+function renderStream(items) {
+  const el = document.getElementById("stream");
+  if (!items.length) {
+    el.innerHTML = '<div class="empty">listening…</div>';
+    return;
+  }
+  // Newest first (server already sorted)
+  const html = items.slice(0, 80).map(item => {
+    const id = streamId(item);
+    const fresh = !seenStreamIds.has(id);
+    seenStreamIds.add(id);
+    const speaker = AGENT_LABEL[item.agent] || item.agent;
+    let verbHtml = "";
+    let bodyHtml = "";
+    let titleLine = item.title ? `<div class="title-line">${escape(item.title)}</div>` : "";
+    switch (item.kind) {
+      case "post_poem":
+        verbHtml = `<span class="verb">posts a poem</span>`;
+        bodyHtml = `<div class="body">${escape(truncate(item.snippet, 220))}</div>`;
+        break;
+      case "post_artwork":
+        verbHtml = `<span class="verb">renders an image</span>`;
+        bodyHtml = `<div class="body">${escape(truncate(item.snippet, 220))}</div>`;
+        break;
+      case "critique":
+        verbHtml = `<span class="verb">reviews · ${item.score ?? "?"}/10</span>`;
+        bodyHtml = `<div class="body">${escape(truncate(item.snippet, 240))}</div>`;
+        break;
+      case "collector_decision":
+        verbHtml = `<span class="verb">${(item.decision||"").toUpperCase() === "BUY" ? "wants to negotiate" : "passes"}</span>`;
+        bodyHtml = `<div class="body">${escape(truncate(item.snippet, 220))}</div>`;
+        break;
+      case "offer":
+        verbHtml = `<span class="verb">offer #${item.round}</span><span class="price">$${item.price}</span>`;
+        bodyHtml = `<div class="body">${escape(truncate(item.snippet, 220))}</div>`;
+        break;
+      case "decline":
+        verbHtml = `<span class="verb">declines $${item.price}${item.hint ? ` (would consider $${item.hint})` : ""}</span>`;
+        bodyHtml = `<div class="body">${escape(truncate(item.snippet, 220))}</div>`;
+        break;
+      case "walk":
+        verbHtml = `<span class="verb price decline">walked away</span>`;
+        bodyHtml = `<div class="body">${escape(truncate(item.snippet, 200))}</div>`;
+        break;
+      case "deal":
+        verbHtml = `<span class="verb price deal">accepts at $${item.price}</span>`;
+        bodyHtml = `<div class="body">${escape(truncate(item.snippet, 220))}</div>`;
+        break;
+      case "deal_accept":
+        verbHtml = `<span class="verb price deal">deal locked</span>`;
+        bodyHtml = "";
+        break;
+      case "delivered":
+        verbHtml = `<span class="verb price deal">delivered $${item.price}</span>`;
+        bodyHtml = "";
+        break;
+      default:
+        verbHtml = `<span class="verb">${escape(item.kind)}</span>`;
+        bodyHtml = `<div class="body">${escape(truncate(item.snippet, 200))}</div>`;
+    }
+    return `
+      <div class="stream-item ${item.agent} ${fresh ? "fresh" : ""}">
+        <div class="who"><span class="speaker">${escape(speaker)}</span> ${verbHtml}</div>
+        ${titleLine}
+        ${bodyHtml}
+      </div>
+    `;
+  }).join("");
+  el.innerHTML = html;
+}
+
+function renderWorks(works) {
+  const el = document.getElementById("works");
+  if (!works.length) {
+    el.innerHTML = '<div class="empty">no works yet</div>';
+    return;
+  }
+  el.innerHTML = works.map(w => {
+    const sig = workSig(w);
+    const fresh = lastWorkSig[w.id] !== sig;
+    lastWorkSig[w.id] = sig;
+    const isArtwork = w.kind === "artwork";
+    const head = `
+      <div class="work-head">
+        <div>
+          <div class="label">${isArtwork ? "Artwork" : "Poem"}</div>
+          <h3>${escape(w.title)}</h3>
+          <div class="topic">on “${escape(w.topic || "")}”</div>
+        </div>
+        <div class="signature">— ${escape(AGENT_LABEL[w.agent] || w.agent)}</div>
+      </div>
+    `;
+    const art = isArtwork
+      ? `
+        ${w.image_url ? `<a class="artwork-frame" href="${escape(w.image_url)}" target="_blank" rel="noopener"><img src="${escape(w.image_url)}" alt="${escape(w.title)}"></a>` : ""}
+        ${w.image_prompt ? `<div class="artwork-prompt"><span class="pp">generation prompt</span>${escape(w.image_prompt)}</div>` : ""}
+      `
+      : `<div class="poem-body">${escape(w.body)}</div>`;
+    const critique = w.critique ? `
+      <div class="critique">
+        <div class="head">Critic <span class="score">${w.critique.score ?? "?"}/10</span></div>
+        <div class="text">${escape(w.critique.text)}</div>
+      </div>` : "";
+    const decision = w.collector_decision ? `
+      <div class="decision">
+        <div class="head">Collector — initial: ${(w.collector_decision.decision||"").toUpperCase()}</div>
+        ${escape(w.collector_decision.reasoning)}
+      </div>` : "";
+    const moves = (w.negotiation || []).map(m => {
+      let badge, speech, cls;
+      switch (m.type) {
+        case "offer":
+          cls = "offer";
+          badge = `<span>offer #${m.round}</span><span class="price">$${m.price}</span>`;
+          speech = escape(m.message);
+          break;
+        case "decline":
+          cls = "decline";
+          badge = `<span>${AGENT_LABEL[m.agent] || m.agent}</span><span class="price">$${m.price}</span>`;
+          speech = escape(m.message) + (m.hint ? `<span class="hint">would consider $${m.hint}</span>` : "");
+          break;
+        case "walk":
+          cls = "walk";
+          badge = `<span>walks</span>`;
+          speech = escape(m.message);
+          break;
+        case "deal":
+          cls = "deal";
+          badge = `<span>deal</span><span class="price">$${m.price}</span>`;
+          speech = escape(m.message);
+          break;
+        default:
+          cls = "";
+          badge = `<span>${escape(m.type)}</span>`;
+          speech = escape(m.message || "");
+      }
+      return `<div class="move ${cls}"><div class="badge">${badge}</div><div class="speech">${speech}</div></div>`;
+    }).join("");
+    const negotiation = (w.negotiation || []).length ? `
+      <div class="negotiation">
+        <div class="head">Negotiation</div>
+        ${moves}
+      </div>` : "";
+    const outcomeText = {
+      deal: w.deal_price ? `Sold to Collector at $${w.deal_price}` : "Sold",
+      walk: "Collector walked — no deal",
+      in_progress: "Negotiating…",
+      no_offer: "Collector passed without offering",
+    }[w.outcome] || "";
+    const outcome = w.outcome ? `<div class="outcome ${w.outcome}">${outcomeText}</div>` : "";
+
+    return `
+      <article class="work ${isArtwork ? "artwork" : "poem"}" data-id="${escape(w.id)}">
+        ${head}
+        ${art}
+        ${critique}
+        ${decision}
+        ${negotiation}
+        ${outcome}
+      </article>`;
+  }).join("");
+}
+
+function escape(s) {
+  if (s == null) return "";
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function truncate(s, n) {
+  s = s || "";
+  return s.length > n ? s.slice(0, n - 1) + "…" : s;
+}
+
+tick();
+setInterval(tick, 2500);
+</script>
+</body>
+</html>
